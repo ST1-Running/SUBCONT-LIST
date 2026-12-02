@@ -34,7 +34,7 @@ h1{font-size:clamp(22px, 2.5vw, 30px);margin:0 0 6px;letter-spacing:-0.5px;font-
 .header-badge{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);font-size:12px;font-weight:600;backdrop-filter:blur(5px)}
 
 main{max-width:1440px;margin:24px auto 48px;padding:0 24px}
-.top-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:20px;align-items:start}
+.top-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:20px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-card)}
 .control-panel{padding:20px;margin-bottom:20px}
 .panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}
@@ -67,18 +67,22 @@ button:active{transform:translateY(0)}
 .saved-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .saved-header h2{font-size:16px;margin:0;font-weight:700}
 .counter{background:var(--brand-soft);color:var(--brand);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px}
-.saved-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;max-height:320px;overflow:auto;padding-right:2px}
+.saved-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;max-height:340px;overflow:auto;padding-right:2px}
 .saved-list::-webkit-scrollbar{width:4px}
 .saved-list::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
 .saved-empty{border:1px dashed var(--line);border-radius:var(--radius-sm);padding:20px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5}
-.saved-item{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:all .15s;background:#fff}
+.saved-item{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;display:flex;gap:8px;align-items:center;cursor:pointer;transition:all .15s;background:#fff}
 .saved-item:hover{background:var(--bg);border-color:#cbd5e1}
 .saved-item.editing{border-color:var(--brand);background:var(--brand-soft)}
 .saved-icon{width:32px;height:36px;border-radius:8px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
 .saved-info{min-width:0;flex:1}
 .saved-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:700}
 .saved-info span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
-.saved-item button{padding:5px 8px;font-size:11px;background:var(--danger-bg);color:var(--danger-text);border-radius:6px}
+.saved-item-actions{display:flex;gap:4px;flex-shrink:0}
+.saved-item button.btn-dup{padding:5px 7px;font-size:10.5px;background:var(--brand-soft);color:var(--brand);border:1px solid #c7d2fe;border-radius:6px}
+.saved-item button.btn-dup:hover{background:#e0e7ff}
+.saved-item button.btn-del{padding:5px 7px;font-size:10.5px;background:var(--danger-bg);color:var(--danger-text);border:1px solid #fecdd3;border-radius:6px}
+.saved-item button.btn-del:hover{background:#ffe4e6}
 .saved-actions{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .preview-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
 .preview-title h2{margin:0;font-size:16px;font-weight:700}
@@ -128,7 +132,7 @@ button:active{transform:translateY(0)}
 #printPages{display:none}
 .footer-note{text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0;font-weight:500}
 
-@media(max-width:1000px){.top-layout{grid-template-columns:1fr}.saved-panel{position:static}.saved-list{max-height:220px}}
+@media(max-width:1000px){.top-layout{grid-template-columns:1fr}.saved-panel{position:static}.saved-list{max-height:240px}}
 @media(max-width:700px){main{padding:0 12px;margin-top:12px}.app-header{padding:24px 16px}.control-panel,.saved-panel{padding:14px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:8px}.stat .value{font-size:16px}.sheet-wrap{margin:0 -12px;padding:0 12px}}
 
 @page{size:A4 landscape;margin:0}
@@ -188,7 +192,7 @@ button:active{transform:translateY(0)}
     </div>
     <aside class="panel saved-panel">
       <div class="saved-header"><h2>Halaman tersimpan</h2><span class="counter" id="savedBadge">0 halaman</span></div>
-      <p class="subtext">Klik halaman di bawah untuk memuat dan mengedit kembali datanya.</p>
+      <p class="subtext">Klik halaman untuk mengedit, atau klik <strong>Duplikat</strong> untuk membuat salinan halaman baru.</p>
       <div class="saved-list" id="savedList"></div>
       <div class="saved-actions">
         <button class="btn-primary" id="pdfSideBtn" type="button">Export gabungan PDF</button>
@@ -585,7 +589,7 @@ button:active{transform:translateY(0)}
       item.className = "saved-item" + (editingIndex === i ? " editing" : "");
       
       item.addEventListener("click", (e)=>{
-        if(e.target.tagName === "BUTTON") return;
+        if(e.target.closest("button")) return;
         if(pageHasData(current) && editingIndex === null && !confirm("Form saat ini memiliki data aktif. Timpa dengan data halaman tersimpan yang dipilih untuk diedit?")) return;
         
         current = JSON.parse(JSON.stringify(page));
@@ -599,8 +603,21 @@ button:active{transform:translateY(0)}
       const title=document.createElement("strong");const first=page.cells.find(c=>(c.values?.Article||"").trim());title.textContent=first?.values?.Article||`Halaman ${i+1}`;
       const meta=document.createElement("span");meta.textContent=`${filledCells(page)} kotak · ${page.cells.filter(c=>c.image).length} gambar ${editingIndex === i ? '• (Sedang diedit)' : '• (Klik untuk edit)'}`;
       info.append(title,meta);
-      
-      const del=document.createElement("button");del.type="button";del.textContent="Hapus";del.title=`Hapus halaman ${i+1}`;
+
+      const actions=document.createElement("div");actions.className="saved-item-actions";
+
+      const dup=document.createElement("button");dup.type="button";dup.className="btn-dup";dup.textContent="Duplikat";dup.title=`Duplikat halaman ${i+1}`;
+      dup.addEventListener("click",(e)=>{
+        e.stopPropagation();
+        const clonedPage = JSON.parse(JSON.stringify(page));
+        savedPages.splice(i + 1, 0, clonedPage);
+        if(editingIndex !== null && editingIndex > i) {
+          editingIndex++;
+        }
+        refreshUI();
+      });
+
+      const del=document.createElement("button");del.type="button";del.className="btn-del";del.textContent="Hapus";del.title=`Hapus halaman ${i+1}`;
       del.addEventListener("click",(e)=>{
         e.stopPropagation();
         if(confirm(`Hapus halaman tersimpan ${i+1}?`)){
@@ -610,7 +627,9 @@ button:active{transform:translateY(0)}
           renderEditor();
         }
       });
-      item.append(icon,info,del);list.append(item);
+
+      actions.append(dup,del);
+      item.append(icon,info,actions);list.append(item);
     });
   }
 
